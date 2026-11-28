@@ -14,9 +14,11 @@ import {
   resendCodeAction,
 } from "@/src/features/auth/actions/auth-actions";
 import type { ActionResult } from "@/src/features/auth/actions/auth-actions";
+
 interface OTPFormProps {
   initialSecondsRemaining: number;
 }
+
 export default function OTPForm({ initialSecondsRemaining }: OTPFormProps) {
   const searchParams = useSearchParams();
   const flow = searchParams.get("flow") || "reset";
@@ -45,6 +47,7 @@ export default function OTPForm({ initialSecondsRemaining }: OTPFormProps) {
   const [resending, setResending] = useState(false);
   const [resendError, setResendError] = useState("");
   const [resendSuccess, setResendSuccess] = useState("");
+
   useEffect(() => {
     if (timeLeft <= 0) return;
     const interval = setInterval(() => {
@@ -72,8 +75,9 @@ export default function OTPForm({ initialSecondsRemaining }: OTPFormProps) {
     }
   }, []);
   return (
-    <div className="w-full">
-      <form action={handleAction} className="space-y-4">
+    <Card variant="gradient">
+      <CardContent>
+        <form action={handleAction} className="space-y-4">
           <input type="hidden" name="flow" value={flow} />
           {(state.errorMessage?.server || resendError) && (
             <div className="animate-alert-entrance">
@@ -89,86 +93,33 @@ export default function OTPForm({ initialSecondsRemaining }: OTPFormProps) {
               </p>
             </div>
           )}
-          <div>
-            <p className="text-sm text-muted-foreground text-center">
-              Enter the 6-digit verification code sent to your email
-            </p>
-          </div>
-          <div>
-            <Field className="gap-2.5">
-              <FieldLabel htmlFor="otp">Verification code</FieldLabel>
-              <Input
-                id="otp"
-                type="text"
-                autoFocus
-                required
-                maxLength={6}
-                placeholder="Enter OTP"
-                className="h-11 transition-all focus:ring-2 focus:ring-primary-soft-subtle text-center text-lg tracking-widest"
-                disabled={pending}
-                {...otpRest}
-                onBlur={(e) => {
-                  if (e.target.value.trim() !== "") {
-                    otpOnBlur(e);
-                  }
-                }}
-                aria-invalid={showOtpError}
-              />
-              <FieldError>
-                {(showOtpError ? errors.otp?.message : null) ||
-                  state.errorMessage.otp?.[0]}
-              </FieldError>
-            </Field>
-          </div>
-          <div className="pt-2">
-            <Button
-              type="submit"
+          <Field className="gap-2.5">
+            <FieldLabel htmlFor="otp">Verification code</FieldLabel>
+            <Input
+              id="otp"
+              type="text"
+              autoFocus
+              required
+              maxLength={6}
+              placeholder="Enter OTP"
+              className="h-11 transition-all focus:ring-2 focus:ring-primary-soft-subtle text-center text-lg tracking-widest"
               disabled={pending}
-              className="w-full py-5"
-              onMouseDown={(e) => {
-                e.preventDefault();
+              {...otpRest}
+              onBlur={(e) => {
+                if (e.target.value.trim() !== "") {
+                  otpOnBlur(e);
+                }
               }}
-            >
-              {pending ? (
-                <span className="flex items-center gap-2">
-                  <Loader className="animate-spin" size={20} />
-                  Verifying...
-                </span>
-              ) : (
-                "Verify OTP"
-              )}
-            </Button>
-          </div>
-          <div className="text-center">
-            <Button
-              type="button"
-              variant="link"
-              disabled={resending || timeLeft > 0}
-              onClick={handleResend}
-              onMouseDown={(e) => {
-                e.preventDefault();
-              }}
-            >
-              {resending ? (
-                <Loader className="animate-spin mr-2" size={14} />
-              ) : null}
-              Resend Code
-            </Button>
-            <p className="text-sm text-muted-foreground mt-2">
-              {timeLeft > 0 ? (
-                <>
-                  Resend available in:{" "}
-                  {Math.floor(timeLeft / 60)
-                    .toString()
-                    .padStart(2, "0")}
-                  :{(timeLeft % 60).toString().padStart(2, "0")}
-                </>
-              ) : (
-                "Didn't receive the code? Click resend above."
-              )}
-            </p>
-          </div>
+              aria-invalid={showOtpError}
+            />
+            <FieldError>
+              {(showOtpError ? errors.otp?.message : null) ||
+                state.errorMessage.otp?.[0]}
+              </FieldError>
+            />
+          </Field>
         </form>
-    </div>
+      </form>
+    </Card>
   );
 }
